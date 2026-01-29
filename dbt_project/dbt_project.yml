@@ -1,0 +1,82 @@
+name: awesome_dbt_playground
+version: '1.0.0'
+config-version: 2
+profile: awesome_dbt_playground
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests", "unit_tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+docs-paths: ["docs"]
+asset-paths: ["assets"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+vars:
+  default_dataset_prefix: "{{ target.name }}"
+  load_lookback_days: "{{ 3 if target.name == 'dev' else 90 }}"
+
+models:
+  awesome_dbt_playground:
+    +persist_docs:
+      relation: true
+      columns: true
+
+    staging:
+      +materialized: view
+      +schema: staging
+      crm:
+        +tags: ["crm", "staging"]
+      erp:
+        +tags: ["erp", "staging"]
+
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+      finance:
+        +tags: ["finance", "intermediate"]
+      sales:
+        +tags: ["sales", "intermediate"]
+
+    marts:
+      +materialized: table
+      +schema: marts
+      core:
+        +tags: ["core", "marts"]
+      finance:
+        +tags: ["finance", "marts"]
+        +materialized: incremental
+        +incremental_strategy: merge
+      sales:
+        +tags: ["sales", "marts"]
+
+seeds:
+  awesome_dbt_playground:
+    +schema: seeds
+    country_codes:
+      +column_types:
+        country_code: STRING
+        country_name: STRING
+    currency_exchange_rates:
+      +column_types:
+        from_currency: STRING
+        to_currency: STRING
+        rate: FLOAT64
+        effective_date: DATE
+    opportunity_stage_mapping:
+      +column_types:
+        source_stage: STRING
+        normalized_stage: STRING
+        stage_order: INT64
+        is_closed: BOOLEAN
+        is_won: BOOLEAN
+
+tests:
+  +severity: warn
+  +store_failures: "{{ target.name != 'dev' }}"  # Skip storing failures in dev for speed
+  +schema: dbt_test_audit

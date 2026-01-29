@@ -1,0 +1,8 @@
+version: 2
+
+# Staging layer conventions:
+# - 1:1 mapping with source tables
+# - Materialized as views (always fresh, no storage cost)
+# - Light transformations only: rename columns, cast types, filter soft-deletes
+# - No joins, no aggregations
+# - Naming: stg_{source_system}__{entity}.sql (double underscore separates system from entity)

@@ -1,0 +1,60 @@
+version: 2
+
+seeds:
+  - name: country_codes
+    description: "ISO 3166-1 alpha-2 country codes for validation and enrichment."
+    config:
+      schema: seeds
+    columns:
+      - name: country_code
+        description: "Two-letter ISO country code"
+        data_tests:
+          - unique
+          - not_null
+      - name: country_name
+        description: "Full country name"
+        data_tests:
+          - not_null
+
+  - name: currency_exchange_rates
+    description: "Static exchange rates for currency conversion. Updated quarterly."
+    config:
+      schema: seeds
+    columns:
+      - name: from_currency
+        description: "Source currency ISO code"
+        data_tests:
+          - not_null
+      - name: to_currency
+        description: "Target currency ISO code"
+        data_tests:
+          - not_null
+      - name: rate
+        description: "Exchange rate multiplier"
+        data_tests:
+          - not_null
+      - name: effective_date
+        description: "Date the rate became effective"
+
+  - name: opportunity_stage_mapping
+    description: "Maps CRM opportunity stage names to normalized pipeline stages with ordering."
+    config:
+      schema: seeds
+    columns:
+      - name: source_stage
+        description: "Original stage name from CRM system"
+        data_tests:
+          - unique
+          - not_null
+      - name: normalized_stage
+        description: "Standardized stage name for analytics"
+        data_tests:
+          - not_null
+      - name: stage_order
+        description: "Numeric ordering of the pipeline stage (1 = earliest)"
+        data_tests:
+          - not_null
+      - name: is_closed
+        description: "Whether this stage represents a closed deal"
+      - name: is_won
+        description: "Whether this stage represents a won deal"

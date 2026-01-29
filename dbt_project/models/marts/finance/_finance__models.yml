@@ -1,0 +1,75 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: "Order fact table with one row per order, enriched with line item totals."
+    config:
+      materialized: incremental
+      incremental_strategy: merge
+      unique_key: order_id
+      partition_by:
+        field: order_date
+        data_type: date
+        granularity: month
+      cluster_by: ["customer_id", "order_status"]
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - not_null
+      - name: order_date
+      - name: order_status
+      - name: currency_code
+      - name: total_amount_cents
+        description: '{{ doc("cents_explanation") }}'
+      - name: total_cost_cents
+      - name: gross_profit_cents
+      - name: item_count
+      - name: distinct_product_count
+      - name: total_amount_dollars
+
+  - name: fct_revenue
+    description: "Daily revenue fact at the product category level."
+    config:
+      materialized: incremental
+      incremental_strategy: merge
+      unique_key: revenue_id
+      partition_by:
+        field: order_date
+        data_type: date
+        granularity: day
+    columns:
+      - name: revenue_id
+        data_tests:
+          - unique
+          - not_null
+      - name: order_date
+      - name: category
+      - name: total_revenue_cents
+      - name: total_cost_cents
+      - name: gross_profit_cents
+      - name: order_count
+      - name: units_sold
+      - name: total_revenue_dollars
+      - name: gross_margin_pct
+
+  - name: fct_invoices
+    description: "Invoice fact table with aging and payment status."
+    config:
+      materialized: table
+    columns:
+      - name: invoice_id
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+      - name: customer_id
+      - name: invoice_date
+      - name: due_date
+      - name: aging_bucket
+      - name: outstanding_amount_cents
+      - name: total_amount_dollars
+      - name: outstanding_dollars

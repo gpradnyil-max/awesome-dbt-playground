@@ -1,0 +1,7 @@
+version: 2
+
+# Intermediate layer conventions:
+# - Business logic, joins, aggregations, enrichment
+# - Materialized as ephemeral (compiled inline, no warehouse objects created)
+# - Naming: int_{description}.sql
+# - Not exposed to end users; consumed only by marts models

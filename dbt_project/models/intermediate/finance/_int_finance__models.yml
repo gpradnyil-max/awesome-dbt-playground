@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: int_order_items_with_products
+    description: "Order items enriched with product details and computed cost/profit."
+    columns:
+      - name: order_item_id
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+      - name: product_id
+      - name: product_name
+      - name: category
+      - name: quantity
+      - name: unit_price_cents
+      - name: line_total_cents
+      - name: cost_total_cents
+      - name: gross_profit_cents
+
+  - name: int_invoices_with_payments
+    description: "Invoices enriched with aging buckets and days-past-due calculations."
+    columns:
+      - name: invoice_id
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+      - name: aging_bucket
+      - name: days_past_due

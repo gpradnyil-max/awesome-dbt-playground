@@ -1,0 +1,5 @@
+version: 2
+
+# Project-level model configuration.
+# Layer-specific schemas, tests, and docs are defined in subdirectory YAML files.
+# See docs/overview.md for the project documentation homepage.

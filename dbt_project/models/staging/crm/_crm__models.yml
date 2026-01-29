@@ -1,0 +1,73 @@
+version: 2
+
+models:
+  - name: stg_crm__accounts
+    description: "Cleaned CRM account records. Filters soft-deleted rows, renames columns to standard conventions."
+    columns:
+      - name: account_id
+        description: '{{ doc("crm_account_id") }}'
+        data_tests:
+          - unique
+          - not_null
+      - name: account_name
+        data_tests:
+          - not_null
+      - name: industry
+      - name: annual_revenue_cents
+        description: '{{ doc("cents_explanation") }}'
+      - name: created_at
+      - name: loaded_at
+
+  - name: stg_crm__contacts
+    description: "Cleaned CRM contact records with computed full name and email domain."
+    columns:
+      - name: contact_id
+        data_tests:
+          - unique
+          - not_null
+      - name: account_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_crm__accounts')
+                field: account_id
+      - name: full_name
+      - name: email
+      - name: email_domain
+
+  - name: stg_crm__opportunities
+    description: "Cleaned CRM opportunity records with standardized column names."
+    columns:
+      - name: opportunity_id
+        data_tests:
+          - unique
+          - not_null
+      - name: account_id
+        data_tests:
+          - not_null
+      - name: opportunity_name
+      - name: stage_name
+      - name: amount_cents
+        description: '{{ doc("cents_explanation") }}'
+      - name: close_date
+      - name: is_won
+      - name: is_closed
+      - name: created_at
+
+  - name: stg_crm__opportunity_line_items
+    description: "Cleaned CRM opportunity line item records."
+    columns:
+      - name: line_item_id
+        data_tests:
+          - unique
+          - not_null
+      - name: opportunity_id
+        data_tests:
+          - not_null
+      - name: product_name
+      - name: quantity
+      - name: unit_price_cents
+        description: '{{ doc("cents_explanation") }}'
+      - name: total_price_cents
+        description: '{{ doc("cents_explanation") }}'

@@ -1,0 +1,88 @@
+version: 2
+
+models:
+  - name: stg_erp__customers
+    description: "Cleaned ERP customer master records. Active customers only."
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_name
+      - name: email
+      - name: email_domain
+      - name: country_code
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('country_codes')
+                field: country_code
+      - name: created_at
+      - name: updated_at
+
+  - name: stg_erp__products
+    description: "Cleaned ERP product catalog. Active products only."
+    columns:
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
+      - name: product_name
+      - name: category
+      - name: unit_price_cents
+        description: '{{ doc("cents_explanation") }}'
+      - name: cost_price_cents
+        description: '{{ doc("cents_explanation") }}'
+      - name: profit_margin_pct
+
+  - name: stg_erp__orders
+    description: "Cleaned ERP order header records."
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_erp__customers')
+                field: customer_id
+      - name: order_date
+      - name: order_status
+      - name: currency_code
+
+  - name: stg_erp__order_items
+    description: "Cleaned ERP order line items with computed line total."
+    columns:
+      - name: order_item_id
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+      - name: product_id
+      - name: quantity
+      - name: unit_price_cents
+        description: '{{ doc("cents_explanation") }}'
+      - name: discount_pct
+      - name: line_total_cents
+        description: '{{ doc("cents_explanation") }}'
+
+  - name: stg_erp__invoices
+    description: "Cleaned ERP invoice records with payment status flags."
+    columns:
+      - name: invoice_id
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+      - name: invoice_date
+      - name: due_date
+      - name: total_amount_cents
+        description: '{{ doc("cents_explanation") }}'
+      - name: amount_paid_cents
+        description: '{{ doc("cents_explanation") }}'
+      - name: outstanding_amount_cents
+      - name: invoice_status
+      - name: is_overdue

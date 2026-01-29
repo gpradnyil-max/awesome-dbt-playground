@@ -1,0 +1,50 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: '{{ doc("dim_customers") }}'
+    columns:
+      - name: customer_id
+        description: "Primary key from ERP system"
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_name
+        data_tests:
+          - not_null
+      - name: email
+      - name: email_domain
+      - name: country_code
+      - name: source_system
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['erp']
+      - name: first_order_date
+      - name: most_recent_order_date
+      - name: lifetime_order_count
+      - name: lifetime_revenue_cents
+        description: '{{ doc("cents_explanation") }}'
+      - name: customer_segment
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['prospect', 'new', 'active', 'loyal']
+
+  - name: dim_products
+    description: "Product dimension from ERP system with aggregate sales metrics."
+    columns:
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
+      - name: product_name
+      - name: category
+      - name: unit_price_cents
+        description: '{{ doc("cents_explanation") }}'
+      - name: cost_price_cents
+        description: '{{ doc("cents_explanation") }}'
+      - name: profit_margin_pct
+      - name: total_units_sold
+      - name: total_revenue_cents
+      - name: order_count

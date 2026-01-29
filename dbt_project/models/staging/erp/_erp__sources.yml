@@ -1,0 +1,89 @@
+version: 2
+
+sources:
+  - name: erp
+    description: "ERP system data replicated via Stitch."
+    database: "{{ env_var('GCP_PROJECT_ID', 'advait-prad-shweta') }}"
+    schema: raw_erp
+    loader: stitch
+    loaded_at_field: _sdc_received_at
+    freshness:
+      warn_after: { count: 6, period: hour }
+      error_after: { count: 12, period: hour }
+
+    tables:
+      - name: customers
+        description: "ERP customer master data."
+        columns:
+          - name: customer_id
+            description: "Primary key"
+            data_tests:
+              - unique
+              - not_null
+          - name: customer_name
+          - name: email
+          - name: country_code
+          - name: created_at
+          - name: updated_at
+          - name: is_active
+          - name: _sdc_received_at
+
+      - name: products
+        description: "ERP product catalog."
+        columns:
+          - name: product_id
+            description: "Primary key"
+            data_tests:
+              - unique
+              - not_null
+          - name: product_name
+          - name: category
+          - name: unit_price
+          - name: cost_price
+          - name: is_active
+          - name: _sdc_received_at
+
+      - name: orders
+        description: "ERP order headers."
+        columns:
+          - name: order_id
+            description: "Primary key"
+            data_tests:
+              - unique
+              - not_null
+          - name: customer_id
+          - name: order_date
+          - name: status
+          - name: currency_code
+          - name: _sdc_received_at
+
+      - name: order_items
+        description: "ERP order line items."
+        columns:
+          - name: order_item_id
+            description: "Primary key"
+            data_tests:
+              - unique
+              - not_null
+          - name: order_id
+          - name: product_id
+          - name: quantity
+          - name: unit_price
+          - name: discount_pct
+          - name: _sdc_received_at
+
+      - name: invoices
+        description: "ERP invoice records."
+        columns:
+          - name: invoice_id
+            description: "Primary key"
+            data_tests:
+              - unique
+              - not_null
+          - name: order_id
+          - name: invoice_date
+          - name: due_date
+          - name: total_amount
+          - name: amount_paid
+          - name: status
+          - name: _sdc_received_at

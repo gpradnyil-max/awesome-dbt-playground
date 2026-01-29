@@ -1,0 +1,54 @@
+version: 2
+
+macros:
+  - name: generate_schema_name
+    description: >
+      Overrides default schema generation for multi-environment routing.
+      In prod, schemas are clean (e.g., 'staging'). In dev/uat, schemas
+      are prefixed with the target name (e.g., 'dev_staging').
+
+  - name: cents_to_dollars
+    description: "Converts a cents integer column to dollars with 2 decimal places."
+    arguments:
+      - name: column_name
+        type: string
+        description: "The column or expression containing cents values."
+
+  - name: safe_divide
+    description: "Division that returns null instead of raising division-by-zero."
+    arguments:
+      - name: numerator
+        type: string
+        description: "The numerator expression."
+      - name: denominator
+        type: string
+        description: "The denominator expression."
+
+  - name: clean_string
+    description: "Trims whitespace and collapses multiple spaces into one. Inline version of the BigQuery SQL UDF."
+    arguments:
+      - name: column_name
+        type: string
+        description: "The column containing the string to clean."
+
+  - name: parse_email_domain
+    description: "Extracts the domain portion from an email address. Inline version of the BigQuery SQL UDF."
+    arguments:
+      - name: column_name
+        type: string
+        description: "The column containing email addresses."
+
+  - name: create_udf_clean_string
+    description: "Creates a persistent BigQuery SQL UDF for string cleaning. Run via dbt run-operation."
+
+  - name: create_udf_parse_email_domain
+    description: "Creates a persistent BigQuery SQL UDF for email domain extraction. Run via dbt run-operation."
+
+  - name: create_udf_sentiment_score
+    description: "Creates a persistent BigQuery JavaScript UDF for basic sentiment scoring. Run via dbt run-operation."
+
+  - name: create_tvf_date_spine
+    description: "Creates a BigQuery table-valued function that generates a date spine between two dates."
+
+  - name: create_tvf_customer_orders_summary
+    description: "Creates a BigQuery table-valued function returning customer order summaries for a date range."

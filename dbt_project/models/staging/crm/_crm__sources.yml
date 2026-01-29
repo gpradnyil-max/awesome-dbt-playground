@@ -1,0 +1,103 @@
+version: 2
+
+sources:
+  - name: crm
+    description: "Salesforce CRM data replicated via Fivetran."
+    database: "{{ env_var('GCP_PROJECT_ID', 'advait-prad-shweta') }}"
+    schema: raw_crm
+    loader: fivetran
+    loaded_at_field: _fivetran_synced
+    freshness:
+      warn_after: { count: 12, period: hour }
+      error_after: { count: 24, period: hour }
+
+    tables:
+      - name: accounts
+        description: "CRM account (company) records."
+        identifier: sf_accounts
+        columns:
+          - name: id
+            description: "Primary key - Salesforce Account ID"
+            data_tests:
+              - unique
+              - not_null
+          - name: name
+            description: "Account/company name"
+          - name: industry
+            description: "Industry classification"
+          - name: annual_revenue
+            description: "Annual revenue in dollars"
+          - name: created_date
+            description: "Date the account was created in Salesforce"
+          - name: is_deleted
+            description: "Fivetran soft-delete flag"
+          - name: _fivetran_synced
+            description: "Fivetran sync timestamp"
+
+      - name: contacts
+        description: "CRM contact records linked to accounts."
+        identifier: sf_contacts
+        columns:
+          - name: id
+            description: "Primary key - Salesforce Contact ID"
+            data_tests:
+              - unique
+              - not_null
+          - name: account_id
+            description: "Foreign key to accounts"
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('crm', 'accounts')
+                    field: id
+          - name: first_name
+          - name: last_name
+          - name: email
+          - name: is_deleted
+          - name: _fivetran_synced
+
+      - name: opportunities
+        description: "CRM sales opportunities."
+        identifier: sf_opportunities
+        columns:
+          - name: id
+            description: "Primary key - Salesforce Opportunity ID"
+            data_tests:
+              - unique
+              - not_null
+          - name: account_id
+            description: "Foreign key to accounts"
+          - name: name
+            description: "Opportunity name/title"
+          - name: stage_name
+            description: "Current pipeline stage"
+          - name: amount
+            description: "Deal amount in dollars"
+          - name: close_date
+            description: "Expected or actual close date"
+          - name: is_won
+            description: "Whether the opportunity was won"
+          - name: is_closed
+            description: "Whether the opportunity is closed (won or lost)"
+          - name: created_date
+          - name: is_deleted
+          - name: _fivetran_synced
+
+      - name: opportunity_line_items
+        description: "Line items on CRM opportunities."
+        identifier: sf_opportunity_line_items
+        columns:
+          - name: id
+            description: "Primary key"
+            data_tests:
+              - unique
+              - not_null
+          - name: opportunity_id
+            description: "Foreign key to opportunities"
+          - name: product_name
+          - name: quantity
+          - name: unit_price
+          - name: total_price
+          - name: is_deleted
+          - name: _fivetran_synced

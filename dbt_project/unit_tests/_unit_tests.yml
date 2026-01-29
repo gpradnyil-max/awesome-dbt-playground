@@ -1,0 +1,61 @@
+unit_tests:
+
+  - name: test_cents_to_dollars_conversion_in_fct_orders
+    description: "Verify that cents are correctly converted to dollars in fct_orders."
+    model: fct_orders
+    overrides:
+      macros:
+        is_incremental: false
+    given:
+      - input: ref('stg_erp__orders')
+        rows:
+          - {order_id: 1, customer_id: 100, order_date: "2024-06-15", order_status: "completed", currency_code: "USD", loaded_at: "2024-06-15 12:00:00"}
+      - input: ref('int_order_items_with_products')
+        rows:
+          - {order_item_id: 1, order_id: 1, product_id: 10, product_name: "Widget", category: "Hardware", quantity: 2, unit_price_cents: 1500, discount_pct: 0, line_total_cents: 3000, cost_total_cents: 2000, gross_profit_cents: 1000}
+    expect:
+      rows:
+        - {order_id: 1, total_amount_cents: 3000, total_amount_dollars: 30.00, item_count: 1}
+
+  - name: test_customer_segment_assignment
+    description: "Verify customer segmentation logic in dim_customers assigns 'active' for 3 orders."
+    model: dim_customers
+    given:
+      - input: ref('stg_erp__customers')
+        rows:
+          - {customer_id: 1, customer_name: "Acme Corp", email: "info@acme.com", email_domain: "acme.com", country_code: "US", created_at: "2023-01-01 00:00:00", updated_at: "2024-01-01 00:00:00", loaded_at: "2024-01-01 00:00:00"}
+      - input: ref('stg_erp__orders')
+        rows:
+          - {order_id: 1, customer_id: 1, order_date: "2024-01-15", order_status: "completed", currency_code: "USD", loaded_at: "2024-01-15 00:00:00"}
+          - {order_id: 2, customer_id: 1, order_date: "2024-02-15", order_status: "completed", currency_code: "USD", loaded_at: "2024-02-15 00:00:00"}
+          - {order_id: 3, customer_id: 1, order_date: "2024-03-15", order_status: "completed", currency_code: "USD", loaded_at: "2024-03-15 00:00:00"}
+      - input: ref('stg_erp__order_items')
+        rows:
+          - {order_item_id: 1, order_id: 1, product_id: 10, quantity: 1, unit_price_cents: 5000, discount_pct: 0, line_total_cents: 5000, loaded_at: "2024-01-15 00:00:00"}
+          - {order_item_id: 2, order_id: 2, product_id: 11, quantity: 2, unit_price_cents: 3000, discount_pct: 0, line_total_cents: 6000, loaded_at: "2024-02-15 00:00:00"}
+          - {order_item_id: 3, order_id: 3, product_id: 10, quantity: 1, unit_price_cents: 5000, discount_pct: 0, line_total_cents: 5000, loaded_at: "2024-03-15 00:00:00"}
+    expect:
+      rows:
+        - {customer_id: 1, customer_segment: "active", lifetime_order_count: 3}
+
+  - name: test_invoice_aging_bucket_paid
+    description: "Verify that paid invoices are classified into the 'Paid' aging bucket."
+    model: int_invoices_with_payments
+    given:
+      - input: ref('stg_erp__invoices')
+        rows:
+          - {invoice_id: 1, order_id: 1, invoice_date: "2024-06-01", due_date: "2024-07-01", total_amount_cents: 10000, amount_paid_cents: 10000, outstanding_amount_cents: 0, invoice_status: "paid", is_overdue: false, loaded_at: "2024-06-01 00:00:00"}
+    expect:
+      rows:
+        - {invoice_id: 1, aging_bucket: "Paid"}
+
+  - name: test_deal_size_segment_enterprise
+    description: "Verify that opportunities >= $100k are classified as enterprise."
+    model: fct_sales_pipeline
+    given:
+      - input: ref('int_opportunity_pipeline_stages')
+        rows:
+          - {opportunity_id: 1, account_id: 100, account_name: "BigCo", industry: "Tech", opportunity_name: "Enterprise Deal", stage_name: "Negotiation/Review", normalized_stage: "Negotiation", stage_order: 5, is_stage_closed: false, is_stage_won: false, amount_cents: 15000000, close_date: "2024-12-31", created_at: "2024-06-01 00:00:00", is_won: false, is_closed: false}
+    expect:
+      rows:
+        - {opportunity_id: 1, deal_size_segment: "enterprise", amount_dollars: 150000.00}

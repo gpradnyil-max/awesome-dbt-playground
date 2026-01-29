@@ -1,0 +1,8 @@
+version: 2
+
+# Marts layer conventions:
+# - Consumption-ready dimensions and facts
+# - Materialized as table (core) or incremental (finance facts)
+# - Core: shared dimensions (dim_customers, dim_products)
+# - Finance: order and revenue facts, invoice aging
+# - Sales: pipeline analysis, account performance

@@ -1,0 +1,9 @@
+source_stage,normalized_stage,stage_order,is_closed,is_won
+Prospecting,Lead,1,false,false
+Qualification,Qualified,2,false,false
+Needs Analysis,Discovery,3,false,false
+Value Proposition,Proposal,4,false,false
+Proposal/Price Quote,Proposal,4,false,false
+Negotiation/Review,Negotiation,5,false,false
+Closed Won,Won,6,true,true
+Closed Lost,Lost,7,true,false

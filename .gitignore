@@ -214,3 +214,21 @@ __marimo__/
 .idea/inspectionProfiles/profiles_settings.xml
 .idea/inspectionProfiles/Project_Default.xml
 logs/scheduler/latest
+
+# dbt
+dbt_project/dbt_packages/
+dbt_project/logs/
+dbt_project/target/run_results.json
+dbt_project/target/catalog.json
+dbt_project/target/graph.gpickle
+dbt_project/target/graph_summary.json
+dbt_project/target/partial_parse.msgpack
+dbt_project/target/perf_info.json
+dbt_project/target/semantic_manifest.json
+dbt_project/target/compiled/
+dbt_project/target/run/
+# Keep manifest.json for Cosmos DBT_MANIFEST load mode
+/logs/
+/airflow.cfg
+/webserver_config.py
+/dbt_project/target/

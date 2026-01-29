@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: int_opportunities_with_accounts
+    description: "Opportunities enriched with account details (name, industry)."
+    columns:
+      - name: opportunity_id
+        data_tests:
+          - unique
+          - not_null
+      - name: account_id
+      - name: account_name
+      - name: industry
+
+  - name: int_opportunity_pipeline_stages
+    description: "Opportunities with normalized pipeline stage ordering from seed mapping."
+    columns:
+      - name: opportunity_id
+        data_tests:
+          - unique
+          - not_null
+      - name: normalized_stage
+      - name: stage_order
+      - name: is_stage_closed
+      - name: is_stage_won

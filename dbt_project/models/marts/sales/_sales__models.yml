@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: fct_sales_pipeline
+    description: "Sales pipeline fact table with normalized stages and deal sizing."
+    columns:
+      - name: opportunity_id
+        data_tests:
+          - unique
+          - not_null
+      - name: account_id
+      - name: account_name
+      - name: normalized_stage
+      - name: amount_cents
+      - name: amount_dollars
+      - name: days_in_pipeline
+      - name: deal_size_segment
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['enterprise', 'mid_market', 'smb', 'self_serve']
+
+  - name: fct_account_performance
+    description: "Account-level performance summary combining opportunity pipeline metrics."
+    columns:
+      - name: account_id
+        data_tests:
+          - unique
+          - not_null
+      - name: account_name
+      - name: industry
+      - name: total_opportunities
+      - name: won_opportunities
+      - name: lost_opportunities
+      - name: open_opportunities
+      - name: total_pipeline_cents
+      - name: total_won_cents
+      - name: open_pipeline_cents
+      - name: win_rate_pct
+      - name: avg_days_to_close
